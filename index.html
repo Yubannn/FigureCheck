@@ -1,0 +1,162 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta
+      http-equiv="Content-Security-Policy"
+      content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' data: blob:; connect-src 'none'; base-uri 'none'; form-action 'none'"
+    />
+    <meta
+      name="description"
+      content="Check effective PPI at final print size, compare color vision previews and export a batch report. Free, private and offline-ready. 科研图片投稿前检查。"
+    />
+    <title>FigureCheck · Scientific figure checker</title>
+    <link rel="icon" href="mark.svg" />
+    <link rel="stylesheet" href="style.css" />
+    <script defer src="core.js"></script>
+    <script defer src="app.js"></script>
+  </head>
+  <body>
+    <svg width="0" height="0" class="symbols" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
+      <defs>
+        <filter id="protan" color-interpolation-filters="linearRGB">
+          <feColorMatrix
+            values=".152286 1.052583 -.204868 0 0 .114503 .786281 .099216 0 0 -.003882 -.048116 1.051998 0 0 0 0 0 1 0"
+          />
+        </filter>
+        <filter id="deutan" color-interpolation-filters="linearRGB">
+          <feColorMatrix
+            values=".367322 .860646 -.227968 0 0 .280085 .672501 .047413 0 0 -.01182 .04294 .968881 0 0 0 0 0 1 0"
+          />
+        </filter>
+        <symbol id="lock" viewBox="0 0 24 24">
+          <rect x="5" y="10" width="14" height="11" rx="2" />
+          <path d="M8 10V7a4 4 0 018 0v3m-4 4v3" />
+        </symbol>
+        <symbol id="tune" viewBox="0 0 24 24">
+          <path d="M3 7h4m4 0h10M3 17h10m4 0h4" />
+          <circle cx="9" cy="7" r="2.4" />
+          <circle cx="15" cy="17" r="2.4" />
+        </symbol>
+        <symbol id="download" viewBox="0 0 24 24">
+          <path d="M4 15v5h16v-5m-8-12v12m-5-5 5 5 5-5" />
+        </symbol>
+        <symbol id="upload" viewBox="0 0 24 24"><path d="M4 15v5h16v-5M12 3v12M7 8l5-5 5 5" /></symbol>
+        <symbol id="cross" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18" /></symbol>
+        <symbol id="chart" viewBox="0 0 24 24"><path d="M4 3v17h17M7 14l4-5 4 3 6-8" /></symbol>
+      </defs>
+    </svg>
+    <header>
+      <nav class="wrap">
+        <a class="brand" href="./"><img src="mark.svg" width="34" height="34" alt="" />FigureCheck</a>
+        <button id="help" data-t="help"></button><button id="lang"></button>
+        <a
+          class="github"
+          href="https://github.com/Yubannn/FigureCheck"
+          target="_blank"
+          rel="noopener noreferrer"
+          aria-label="GitHub"
+        >
+          <svg viewBox="0 0 24 24" aria-hidden="true">
+            <path
+              fill="currentColor"
+              stroke="none"
+              d="M12 1a11 11 0 0 0-3.48 21.44c.55.1.75-.24.75-.53v-2.05c-3.06.67-3.7-1.3-3.7-1.3-.5-1.28-1.22-1.62-1.22-1.62-1-.68.07-.67.07-.67 1.1.08 1.69 1.14 1.69 1.14.98 1.69 2.58 1.2 3.2.92.1-.72.38-1.2.7-1.48-2.44-.28-5-1.22-5-5.44 0-1.2.42-2.19 1.13-2.96-.11-.28-.49-1.4.11-2.92 0 0 .93-.3 3.03 1.13A10.4 10.4 0 0 1 12 6.3a10.4 10.4 0 0 1 2.75.36c2.1-1.43 3.03-1.13 3.03-1.13.6 1.52.22 2.64.1 2.92a4.3 4.3 0 0 1 1.14 2.96c0 4.23-2.57 5.16-5.02 5.43.4.34.75 1.01.75 2.04v3.03c0 .3.2.64.76.53A11 11 0 0 0 12 1Z"
+            /></svg
+          ><span>GitHub ↗</span></a
+        >
+      </nav>
+    </header>
+    <main class="wrap">
+      <section class="intro">
+        <canvas id="wave" width="1080" height="340" aria-hidden="true"></canvas>
+        <h1 data-t="title"></h1>
+        <p data-t="subtitle"></p>
+      </section>
+      <div class="setup">
+        <section id="drop" class="panel">
+          <input hidden type="file" id="files" multiple accept=".png,.jpg,.jpeg,.tif,.tiff,.webp" />
+          <svg class="art" viewBox="0 0 112 76" fill="none" aria-hidden="true">
+            <g stroke-width="1.6">
+              <rect
+                x="20"
+                y="17"
+                width="59"
+                height="46"
+                rx="6"
+                transform="rotate(-16 49 40)"
+                fill="#dceaff"
+                stroke="#99baff"
+              />
+              <rect
+                x="33"
+                y="11"
+                width="60"
+                height="49"
+                rx="6"
+                transform="rotate(10 63 35)"
+                fill="#fdfefe"
+                stroke="#709eff"
+              />
+              <path d="M40 48V26m0 22h38" stroke="#c1d6ff" />
+              <path d="M41 44c14 0 9-15 19-11s8 7 19-10" stroke="#2059ea" stroke-width="2.6" />
+              <circle cx="60" cy="33" r="3" fill="#2059ea" />
+              <path d="M11 14h10m-5-5v10M94 56h9m-4.5-4.5v9" stroke="#6396ff" />
+            </g>
+          </svg>
+          <h2 data-t="drop"></h2>
+          <div class="formats">PNG · JPEG · WebP · TIFF <span data-t="limit"></span></div>
+          <div class="actions">
+            <button class="primary" id="pick">
+              <svg><use href="#upload" /></svg><span data-t="pick"></span>
+            </button>
+            <button id="demo" data-t="demo"></button>
+          </div>
+          <small
+            ><svg><use href="#lock" /></svg><span data-t="privacy"></span
+          ></small>
+        </section>
+        <section class="panel settings">
+          <div class="row">
+            <h2>
+              <svg><use href="#tune" /></svg><span data-t="settings"></span>
+            </h2>
+            <button id="reset" data-t="reset"></button>
+          </div>
+          <div id="fields"></div>
+          <div id="minimum" role="status"></div>
+        </section>
+      </div>
+      <div id="notice" role="status"></div>
+      <section id="results">
+        <div class="row bar">
+          <h2><span data-t="results"></span> <span id="count"></span></h2>
+          <button id="clear" data-t="clear"></button>
+          <button id="csv" class="outline">
+            <svg><use href="#download" /></svg><span data-t="export"></span>
+          </button>
+        </div>
+        <div id="list"></div>
+      </section>
+      <footer>
+        FigureCheck v1.0 <span data-t="foot"></span
+        ><a
+          href="https://github.com/Yubannn/FigureCheck/issues"
+          target="_blank"
+          rel="noopener noreferrer"
+          data-t="feedback"
+        ></a>
+      </footer>
+    </main>
+    <dialog id="guide" aria-labelledby="guideTitle">
+      <div class="row">
+        <h2 id="guideTitle" data-t="help"></h2>
+        <button id="close">
+          <svg><use href="#cross" /></svg>
+        </button>
+      </div>
+      <div id="instructions"></div>
+    </dialog>
+  </body>
+</html>
